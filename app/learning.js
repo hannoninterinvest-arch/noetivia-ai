@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import {Icon} from './demo';
 import images from './course-images.json';
+import {staticPoster} from './posters';
 const sectors=[
 {id:'medecine',name:'Médecine',desc:'Anatomie, physiologie et sciences biomédicales',img:'medical-student',fallback:'medical-student',icon:'heart'},
 {id:'sciences',name:'Sciences',desc:'Biologie, chimie, physique et environnement',img:'atom',fallback:'knowledge-world',icon:'atom'},
@@ -37,9 +38,9 @@ const catalog=[
 ['langues',2,'earth','Cultures et civilisations','Découvrir le monde','globe'],
 ['langues',3,'book','Expression et argumentation','Structurer les idées','book']
 ];
-const episodes=[{n:1,title:'Introduction à l’anatomie du cœur',img:'heart',desc:'Découvrir la structure générale du cœur. Vidéo à venir.'},{n:2,title:'Les cavités et les valves cardiaques',img:'heart-section',desc:'Comprendre le rôle des quatre cavités et des valves. Vidéo à venir.'},{n:3,title:'Le fonctionnement du cœur et la circulation sanguine',img:'circulation',desc:'Exemple vidéo pédagogique fourni pour le prototype.',url:'https://drive.google.com/file/d/1nG5Clfx_Dz1rY-s81wvphw-Axas9-VKi/preview',external:'https://drive.google.com/file/d/1nG5Clfx_Dz1rY-s81wvphw-Axas9-VKi/view?usp=drive_link'},{n:4,title:'Synthèse et révision',img:'heart',desc:'Fiche et vidéo de révision prévues.'}];
+const episodes=[{n:1,title:'Introduction à l’anatomie du cœur',img:'heart',desc:'Découvrir la structure générale du cœur. Vidéo à venir.'},{n:2,title:'Les cavités et les valves cardiaques',img:'heart-section',desc:'Comprendre le rôle des quatre cavités et des valves. Vidéo à venir.'},{n:3,title:'Le fonctionnement du cœur et la circulation sanguine',img:'circulation',desc:'Exemple vidéo pédagogique fourni pour le prototype.',url:'https://drive.google.com/file/d/1nG5Clfx_Dz1rY-s81wvphw-Axas9-VKi/preview',external:'https://drive.google.com/file/d/1nG5Clfx_Dz1rY-s81wvphw-Axas9-VKi/view?usp=drive_link'},{n:4,title:'Synthèse et révision',img:'heart-review',desc:'Fiche et vidéo de révision prévues.'}];
 const fallbackBySector={medecine:'medical-student',sciences:'knowledge-world',ingenierie:'knowledge-world',informatique:'knowledge-world',mathematiques:'children-discovery',langues:'children-discovery'};
-function Poster({id,fallback='knowledge-world',alt='',className='',credit=true}){const asset=images[id];return <div className={'poster '+className}><img src={asset?.path||'/assets/'+fallback+'.webp'} alt={alt} loading="lazy"/>{asset&&credit&&<a className="image-credit" href={asset.source} target="_blank" rel="noreferrer" title={asset.credit+' · '+asset.license}>Source image ↗</a>}</div>}
+function Poster({id,fallback='knowledge-world',alt='',className='',credit=true}){const asset=images[id];return <div className={'poster '+className}><img src={asset?.path||staticPoster(id)||'/assets/'+fallback+'.webp'} alt={alt} loading="lazy"/>{asset&&credit&&<a className="image-credit" href={asset.source} target="_blank" rel="noreferrer" title={asset.credit+' · '+asset.license}>Source image ↗</a>}</div>}
 export default function LearningCatalog({done=[],onComplete=()=>{},onStudio=()=>{}}){const [sector,S]=useState(''),[level,L]=useState(0),[course,C]=useState(null),[episode,E]=useState(null),[query,Q]=useState('');
 const selected=sectors.find(s=>s.id===sector),filtered=catalog.filter(c=>(!sector||c[0]===sector)&&(!level||c[1]===level)&&(!query||c[3].toLowerCase().includes(query.toLowerCase()))),isHeart=course?.[0]==='medecine'&&course?.[1]===1&&course?.[2]==='heart';
 function chooseSector(id){S(id);L(0);C(null);E(null);Q('')}
