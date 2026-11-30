@@ -1,0 +1,41 @@
+name: Import original NOETIVIA images
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-original-images.yml']
+permissions:
+  contents: write
+jobs:
+  import-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Download and validate original WebP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets
+          for name in noetivia-logo knowledge-world medical-student children-discovery; do
+            curl --fail --location --proto '=https' --max-time 30 --retry 2 "https://noetivia-ai.vercel.app/assets/$name.webp" -o "public/assets/$name.webp"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          for p in Path('public/assets').glob('*.webp'):
+              b = p.read_bytes()
+              assert len(b) > 100 and b[:4] == b'RIFF' and b[8:12] == b'WEBP' and struct.unpack('<I', b[4:8])[0] + 8 == len(b), f'Invalid or incomplete WebP: {p}'
+              print(p, len(b))
+          PY
+      - name: Commit verified images only
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/*.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Restore original NOETIVIA visual assets"
+          git push origin main
